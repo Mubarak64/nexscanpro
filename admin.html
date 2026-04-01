@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <style>
+        /* Global Styles & Resets */
+        :root {
+            --bg-color: #1a1a1a;
+            --surface-color: #2c2c2c;
+            --primary-text: #f0f0f0;
+            --secondary-text: #a0a0a0;
+            --accent-color: #00aaff;
+            --accent-hover: #0088cc;
+            --danger-color: #e53935;
+            --danger-hover: #c62828;
+            --border-color: #444;
+            --card-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            --input-bg: #333;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Login View */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .login-card {
+            background-color: var(--surface-color);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-card img {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: var(--border-color);
+        }
+        .login-card h2 {
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .login-card .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .login-card input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--input-bg);
+            color: var(--primary-text);
+            font-size: 16px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .login-card input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(0, 170, 255, 0.2);
+        }
+        .login-card .btn {
+            width: 100%;
+        }
+
+        /* Dashboard View */
+        .dashboard-container {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .brand-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .brand-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .brand-info h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .main-content {
+            display: flex;
+            flex-grow: 1;
+        }
+        nav {
+            width: 220px;
+            background-color: var(--surface-color);
+            padding: 20px 0;
+            border-right: 1px solid var(--border-color);
+        }
+        nav ul {
+            list-style: none;
+        }
+        nav a {
+            display: block;
+            padding: 12px 20px;
+            color: var(--secondary-text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        nav a.active, nav a:hover {
+            background-color: rgba(0, 170, 255, 0.1);
+            color: var(--accent-color);
+            border-right: 3px solid var(--accent-color);
+        }
+        main {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        .page-section {
+            display: none;
+        }
+        .page-section.active {
+            display: block;
+        }
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        /* Forms and Inputs */
+        .form-card {
+            background-color: var(--surface-color);
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--secondary-text);
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--input-bg);
+            color: var(--primary-text);
+            font-size: 16px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(0, 170, 255, 0.2);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+        }
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            box-shadow: 0 4px 15px rgba(0, 170, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+        .btn-secondary {
+            background-color: var(--border-color);
+            color: var(--primary-text);
+        }
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+        .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            font-size: 1.2rem;
+            color: var(--secondary-text);
+            transition: color 0.3s;
+        }
+        .btn-icon:hover {
+            color: var(--primary-text);
+        }
+
+        /* Product & Order Tables */
+        .data-table-wrapper {
+            overflow-x: auto;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--surface-color);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .data-table th, .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .data-table th {
+            background-color: #333;
+            font-weight: 600;
+        }
+        .data-table td img.thumbnail {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+        .actions-cell {
+            white-space: nowrap;
+        }
+        .actions-cell button {
+            margin-right: 5px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            nav {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding: 0;
+            }
+            nav ul {
+                display: flex;
+                justify-content: space-around;
+                overflow-x: auto;
+            }
+            nav a {
+                padding: 15px 10px;
+                text-align: center;
+                border-right: none !important;
+            }
+            main {
+                padding: 20px;
+            }
+            header .brand-info h1 {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login View -->
+    <div id="login-view" class="login-container">
+        <div class="login-card">
+            <img id="login-logo" src="https://via.placeholder.com/80" alt="Brand Logo">
+            <h2>Admin Login</h2>
+            <form id="login-form">
+                <div class="input-group">
+                    <input type="email" id="email" placeholder="Email" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashboard-view" class="dashboard-container">
+        <header>
+            <div class="brand-info">
+                <img id="header-logo" src="https://via.placeholder.com/40" alt="Brand Logo">
+                <h1 id="header-brand-name">Brand Name</h1>
+            </div>
+            <button id="logout-btn" class="btn btn-danger">Logout</button>
+        </header>
+        <div class="main-content">
+            <nav>
+                <ul>
+                    <li><a href="#brand-settings" class="nav-link active">Brand Settings</a></li>
+                    <li><a href="#contact-settings" class="nav-link">Contact Settings</a></li>
+                    <li><a href="#product-management" class="nav-link">Products</a></li>
+                    <li><a href="#orders" class="nav-link">Orders</a></li>
+                </ul>
+            </nav>
+            <main>
+                <!-- Brand Settings -->
+                <section id="brand-settings" class="page-section active">
+                    <h2>Brand Settings</h2>
+                    <form id="brand-form" class="form-card">
+                        <div class="form-group">
+                            <label for="brand-name">Brand Name</label>
+                            <input type="text" id="brand-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="brand-logo-url">Brand Logo URL</label>
+                            <input type="url" id="brand-logo-url" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Brand Settings</button>
+                    </form>
+                </section>
+
+                <!-- Contact Settings -->
+                <section id="contact-settings" class="page-section">
+                    <h2>Contact Settings</h2>
+                    <form id="contact-form" class="form-card">
+                        <div class="form-group"><label for="contact-brandName">Brand Name</label><input type="text" id="contact-brandName"></div>
+                        <div class="form-group"><label for="contact-operator">Legal Operator</label><input type="text" id="contact-operator"></div>
+                        <div class="form-group"><label for="contact-cityStatePin">City/State/PIN</label><input type="text" id="contact-cityStatePin"></div>
+                        <div class="form-group"><label for="contact-email">Email</label><input type="email" id="contact-email"></div>
+                        <div class="form-group"><label for="contact-phone">Phone</label><input type="tel" id="contact-phone"></div>
+                        <div class="form-group"><label for="contact-address">Address</label><input type="text" id="contact-address"></div>
+                        <div class="form-group"><label for="contact-youtube">YouTube Link</label><input type="url" id="contact-youtube"></div>
+                        <div class="form-group"><label for="contact-telegram">Telegram Link</label><input type="url" id="contact-telegram"></div>
+                        <button type="submit" class="btn btn-primary">Save Contact Settings</button>
+                    </form>
+                </section>
+
+                <!-- Product Management -->
+                <section id="product-management" class="page-section">
+                    <h2>Product Management</h2>
+                    <div class="form-card">
+                        <h3 id="product-form-title">Add New Product</h3>
+                        <form id="product-form">
+                            <input type="hidden" id="product-id">
+                            <div class="form-group"><label for="product-title">Product Title</label><input type="text" id="product-title" required></div>
+                            <div class="form-group"><label for="product-image-url">Product Image URL</label><input type="url" id="product-image-url" required></div>
+                            <div class="form-group"><label for="product-description">Product Description</label><textarea id="product-description" required></textarea></div>
+                            <div class="form-group"><label for="product-real-price">Original Price</label><input type="number" id="product-real-price" step="0.01" required></div>
+                            <div class="form-group"><label for="product-discounted-price">Discount Price</label><input type="number" id="product-discounted-price" step="0.01" required></div>
+                            <div class="form-group"><label for="product-razorpay-link">Razorpay Payment Link</label><input type="url" id="product-razorpay-link" required></div>
+                            <button type="submit" class="btn btn-primary">Save Product</button>
+                            <button type="button" id="cancel-edit-btn" class="btn btn-secondary" style="display: none;">Cancel Edit</button>
+                        </form>
+                    </div>
+                    <h3>Existing Products</h3>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Title</th>
+                                    <th>Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table-body">
+                                <!-- Products will be injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Orders -->
+                <section id="orders" class="page-section">
+                    <h2>Orders</h2>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Product</th>
+                                    <th>Buyer Name</th>
+                                    <th>Buyer Email</th>
+                                    <th>Buyer Phone</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-table-body">
+                                <!-- Orders will be injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-auth.js";
+        import { getDatabase, ref, set, onValue, push, remove } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-database.js";
+
+        // ========== PASTE YOUR FIREBASE CONFIG HERE ==========
+        const firebaseConfig = {
+            apiKey: "AIzaSyBrrb1BlCQSMi9qWXz_kIa14RsguTGGwQM",
+            authDomain: "nextoolify-43daf.firebaseapp.com",
+            databaseURL: "https://nextoolify-43daf-default-rtdb.firebaseio.com",
+            projectId: "nextoolify-43daf",
+            storageBucket: "nextoolify-43daf.firebasestorage.app",
+            messagingSenderId: "148730796874",
+            appId: "1:148730796874:web:f3b2a2ed42fd667088bfb3"
+        };
+        // ========== END FIREBASE CONFIG SECTION ==========
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // DOM Elements
+        const loginView = document.getElementById('login-view');
+        const dashboardView = document.getElementById('dashboard-view');
+        const loginForm = document.getElementById('login-form');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        // App State
+        const ui = {
+            loginLogo: document.getElementById('login-logo'),
+            headerLogo: document.getElementById('header-logo'),
+            headerBrandName: document.getElementById('header-brand-name'),
+            brandForm: document.getElementById('brand-form'),
+            contactForm: document.getElementById('contact-form'),
+            productForm: document.getElementById('product-form'),
+            productFormTitle: document.getElementById('product-form-title'),
+            cancelEditBtn: document.getElementById('cancel-edit-btn'),
+            productsTableBody: document.getElementById('products-table-body'),
+            ordersTableBody: document.getElementById('orders-table-body'),
+            navLinks: document.querySelectorAll('.nav-link'),
+            pageSections: document.querySelectorAll('.page-section'),
+        };
+
+        // --- AUTHENTICATION ---
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                loginView.style.display = 'none';
+                dashboardView.style.display = 'flex';
+                initDashboard();
+            } else {
+                loginView.style.display = 'flex';
+                dashboardView.style.display = 'none';
+            }
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            signInWithEmailAndPassword(auth, email, password)
+                .catch(error => alert(`Login Failed: ${error.message}`));
+        });
+
+        logoutBtn.addEventListener('click', () => signOut(auth));
+
+        // --- DASHBOARD INITIALIZATION ---
+        function initDashboard() {
+            loadBrandSettings();
+            loadContactSettings();
+            loadProducts();
+            loadOrders();
+            setupNavigation();
+        }
+
+        // --- NAVIGATION ---
+        function setupNavigation() {
+            ui.navLinks.forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    
+                    ui.navLinks.forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+
+                    ui.pageSections.forEach(section => {
+                        section.classList.toggle('active', section.id === targetId);
+                    });
+                });
+            });
+        }
+
+        // --- BRAND & CONTACT SETTINGS ---
+        function loadBrandSettings() {
+            const brandRef = ref(db, 'meta/brand');
+            onValue(brandRef, (snapshot) => {
+                const data = snapshot.val() || {};
+                ui.brandForm['brand-name'].value = data.name || '';
+                ui.brandForm['brand-logo-url'].value = data.logoUrl || '';
+                ui.loginLogo.src = data.logoUrl || 'https://via.placeholder.com/80';
+                ui.headerLogo.src = data.logoUrl || 'https://via.placeholder.com/40';
+                ui.headerBrandName.textContent = data.name || 'Brand Name';
+            });
+        }
+
+        ui.brandForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            set(ref(db, 'meta/brand'), {
+                name: ui.brandForm['brand-name'].value,
+                logoUrl: ui.brandForm['brand-logo-url'].value
+            }).then(() => alert('Brand settings saved!'));
+        });
+
+        function loadContactSettings() {
+            const contactRef = ref(db, 'meta/contact');
+            onValue(contactRef, (snapshot) => {
+                const data = snapshot.val() || {};
+                for (const key in data) {
+                    if (ui.contactForm[`contact-${key}`]) {
+                        ui.contactForm[`contact-${key}`].value = data[key];
+                    }
+                }
+            });
+        }
+
+        ui.contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = {
+                brandName: ui.contactForm['contact-brandName'].value,
+                operator: ui.contactForm['contact-operator'].value,
+                cityStatePin: ui.contactForm['contact-cityStatePin'].value,
+                email: ui.contactForm['contact-email'].value,
+                phone: ui.contactForm['contact-phone'].value,
+                address: ui.contactForm['contact-address'].value,
+                socialYoutube: ui.contactForm['contact-youtube'].value,
+                socialTelegram: ui.contactForm['contact-telegram'].value
+            };
+            set(ref(db, 'meta/contact'), data).then(() => alert('Contact settings saved!'));
+        });
+
+        // --- PRODUCT CRUD ---
+        ui.productForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const productId = ui.productForm['product-id'].value;
+            const productData = {
+                title: ui.productForm['product-title'].value,
+                imageUrl: ui.productForm['product-image-url'].value,
+                description: ui.productForm['product-description'].value,
+                realPrice: parseFloat(ui.productForm['product-real-price'].value),
+                discountedPrice: parseFloat(ui.productForm['product-discounted-price'].value),
+                razorpayLink: ui.productForm['product-razorpay-link'].value,
+                createdAt: new Date().toISOString()
+            };
+
+            const productRef = productId ? ref(db, `products/${productId}`) : push(ref(db, 'products'));
+            set(productRef, productData)
+                .then(() => {
+                    alert(`Product ${productId ? 'updated' : 'added'} successfully!`);
+                    resetProductForm();
+                })
+                .catch(error => alert(`Error: ${error.message}`));
+        });
+
+        function loadProducts() {
+            const productsRef = ref(db, 'products');
+            onValue(productsRef, (snapshot) => {
+                ui.productsTableBody.innerHTML = '';
+                snapshot.forEach(childSnapshot => {
+                    const productId = childSnapshot.key;
+                    const product = childSnapshot.val();
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><img src="${product.imageUrl}" alt="${product.title}" class="thumbnail"></td>
+                        <td>${product.title}</td>
+                        <td><s>${product.realPrice}</s> <b>${product.discountedPrice}</b></td>
+                        <td class="actions-cell">
+                            <button class="btn-icon edit-btn" data-id="${productId}">✏️</button>
+                            <button class="btn-icon delete-btn" data-id="${productId}">🗑️</button>
+                        </td>
+                    `;
+                    ui.productsTableBody.appendChild(row);
+                });
+            });
+        }
+        
+        ui.productsTableBody.addEventListener('click', e => {
+            const target = e.target.closest('button');
+            if (!target) return;
+            const productId = target.dataset.id;
+            
+            if (target.classList.contains('edit-btn')) {
+                const productRef = ref(db, `products/${productId}`);
+                onValue(productRef, (snapshot) => {
+                    const product = snapshot.val();
+                    ui.productForm['product-id'].value = productId;
+                    ui.productForm['product-title'].value = product.title;
+                    ui.productForm['product-image-url'].value = product.imageUrl;
+                    ui.productForm['product-description'].value = product.description;
+                    ui.productForm['product-real-price'].value = product.realPrice;
+                    ui.productForm['product-discounted-price'].value = product.discountedPrice;
+                    ui.productForm['product-razorpay-link'].value = product.razorpayLink;
+                    ui.productFormTitle.textContent = 'Edit Product';
+                    ui.cancelEditBtn.style.display = 'inline-block';
+                    window.scrollTo(0, 0);
+                }, { onlyOnce: true });
+            }
+            
+            if (target.classList.contains('delete-btn')) {
+                if (confirm('Are you sure you want to delete this product?')) {
+                    remove(ref(db, `products/${productId}`));
+                }
+            }
+        });
+
+        ui.cancelEditBtn.addEventListener('click', resetProductForm);
+
+        function resetProductForm() {
+            ui.productForm.reset();
+            ui.productForm['product-id'].value = '';
+            ui.productFormTitle.textContent = 'Add New Product';
+            ui.cancelEditBtn.style.display = 'none';
+        }
+
+        // --- ORDERS VIEW ---
+        function loadOrders() {
+            const ordersRef = ref(db, 'orders');
+            onValue(ordersRef, (snapshot) => {
+                ui.ordersTableBody.innerHTML = '';
+                snapshot.forEach(childSnapshot => {
+                    const order = childSnapshot.val();
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${new Date(order.createdAt).toLocaleString()}</td>
+                        <td>${order.productSnapshot.title}</td>
+                        <td>${order.userInput.name}</td>
+                        <td>${order.userInput.email}</td>
+                        <td>${order.userInput.phone}</td>
+                    `;
+                    ui.ordersTableBody.prepend(row); // Show newest first
+                });
+            });
+        }
+
+    </script>
+</body>
+</html>
